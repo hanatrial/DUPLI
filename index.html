@@ -252,7 +252,6 @@ textarea{resize:vertical;min-height:70px}
   </div>
 
   <button class="submit copybtn" id="salin" style="display:none;margin-top:20px;background:transparent;border:1px solid var(--gold);color:var(--gold-bright)">Salin Rekap Pesanan</button>
-  <button class="submit" id="reset" style="display:none;margin-top:12px;background:transparent;border:1px solid rgba(242,184,160,.5);color:#f2b8a0">Hapus Semua Data</button>
 </div>
 
 <div class="toast" id="toast">Pesanan terkirim ✓</div>
@@ -359,14 +358,12 @@ function render(list){
     box.innerHTML='<div class="empty">Belum ada pesanan.</div>';
     counter.style.display='none';
     document.getElementById('salin').style.display='none';
-    document.getElementById('reset').style.display='none';
     document.getElementById('rekapWrap').style.display='none';
     return;
   }
   counter.style.display='block';
   counter.textContent=`${list.length} / ${TOTAL_PEOPLE} orang sudah pesan`;
   document.getElementById('salin').style.display='block';
-  document.getElementById('reset').style.display='block';
   renderRekap(list);
   box.innerHTML='';
   list.forEach((o,i)=>{
@@ -456,15 +453,6 @@ function showBadge(ok, msg){
   badge.className='badge '+(ok?'ok':'warn');
   badge.textContent=msg;
 }
-
-document.getElementById('reset').onclick=async()=>{
-  if(!confirm('Hapus SEMUA data pesanan? Tindakan ini tidak bisa dibatalkan.'))return;
-  try{ await Promise.all(ORDERS.map(o=>deleteOrder(o.nama))); }
-  catch(e){ alert('Gagal menghapus semua: '+e.message); return; }
-  const t=document.getElementById('toast');
-  t.textContent='Semua data dihapus ✓'; t.classList.add('show');
-  setTimeout(()=>{t.classList.remove('show'); t.textContent='Pesanan terkirim ✓';},2200);
-};
 
 onSnapshot(ordersCol, snap=>{
   ORDERS = sortOrders(snap.docs.map(d=>d.data()));
